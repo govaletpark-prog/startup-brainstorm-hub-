@@ -1,0 +1,3095 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Startup Brainstorm Hub — Connect. Build. Grow.</title>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, query, where, orderBy, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // ⚠️ REPLACE WITH YOUR FIREBASE CONFIG
+    const firebaseConfig = {
+      apiKey: "AIzaSyCsZSoXcp4qQ2yQfgCbgvMtoFAcldOvELA",
+      authDomain: "startup-brainstorm-hub.firebaseapp.com",
+      projectId: "startup-brainstorm-hub",
+      storageBucket: "startup-brainstorm-hub.firebasestorage.app",
+      messagingSenderId: "410292568277",
+      appId: "1:410292568277:web:103db8eca5ecb47e3ba25c",
+      measurementId: "G-7PN1D7VL3S"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    window._db = db;
+    window._fb = { collection, doc, setDoc, getDoc, getDocs, query, where, orderBy, addDoc, updateDoc, serverTimestamp };
+    window._dbReady = true;
+    document.dispatchEvent(new Event('firebase-ready'));
+  </script>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --card: #16161e;
+      --border: #2a2a3a;
+      --accent: #ff6b35;
+      --accent2: #7c3aed;
+      --gold: #f59e0b;
+      --text: #e8e8f0;
+      --muted: #888899;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f5fa;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --border: #e0e0ea;
+      --text: #1a1a2e;
+      --muted: #6b7280;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: 'Syne', sans-serif;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    /* ======= NAV ======= */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    [data-theme="light"] nav {
+      background: rgba(245, 245, 250, 0.85);
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .nav-btn {
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .nav-btn.primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .nav-btn.primary:hover {
+      background: #e55a28;
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn.ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    .lang-toggle {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .lang-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ======= PAGES ======= */
+    .page {
+      display: none;
+      padding-top: 64px;
+      min-height: 100vh;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* ======= HERO ======= */
+    #hero-page {
+      display: none;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    #hero-page.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 30%, rgba(124, 58, 237, 0.15), transparent),
+        radial-gradient(ellipse 40% 40% at 80% 70%, rgba(255, 107, 53, 0.1), transparent);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 20px;
+      background: rgba(255, 107, 53, 0.15);
+      border: 1px solid rgba(255, 107, 53, 0.3);
+      color: var(--accent);
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s ease;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.7s ease;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+      animation: fadeUp 0.8s ease;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp 0.9s ease;
+    }
+
+    .btn-hero {
+      padding: 14px 32px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.25s;
+    }
+
+    .btn-hero.primary {
+      background: linear-gradient(135deg, var(--accent), #e55a28);
+      color: white;
+      box-shadow: 0 8px 32px rgba(255, 107, 53, 0.3);
+    }
+
+    .btn-hero.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(255, 107, 53, 0.4);
+    }
+
+    .btn-hero.outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-hero.outline:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+      transform: translateY(-2px);
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ======= MODALS ======= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      padding: 2.5rem;
+      position: relative;
+      animation: scaleIn 0.3s ease;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+
+    .modal h2 {
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal p.sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ======= FORMS ======= */
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent2);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    select option {
+      background: var(--surface);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: all 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.3);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ======= DASHBOARD ======= */
+    #dashboard-page {
+      background: var(--bg);
+    }
+
+    .dash-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - 64px);
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+      overflow-y: auto;
+    }
+
+    .sidebar-user {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: white;
+      margin: 0 auto 0.75rem;
+    }
+
+    .sidebar-user-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .sidebar-user-role {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sidebar-user-phone {
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .sidebar-nav {
+      list-style: none;
+    }
+
+    .sidebar-nav li {
+      margin-bottom: 4px;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .sidebar-nav a:hover,
+    .sidebar-nav a.active {
+      background: rgba(255, 107, 53, 0.1);
+      color: var(--accent);
+    }
+
+    .sidebar-nav a i {
+      width: 18px;
+      text-align: center;
+    }
+
+    .dash-main {
+      padding: 2rem;
+    }
+
+    .dash-section {
+      display: none;
+    }
+
+    .dash-section.active {
+      display: block;
+    }
+
+    /* ======= CARDS ======= */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.4rem;
+    }
+
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .member-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: all 0.25s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .member-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+
+    .member-card:hover {
+      border-color: rgba(255, 107, 53, 0.3);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .member-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .card-info h3 {
+      font-size: 1rem;
+      margin-bottom: 2px;
+    }
+
+    .card-info p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .card-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-status.building {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .card-status.looking {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold);
+    }
+
+    .card-status.open {
+      background: rgba(124, 58, 237, 0.1);
+      color: #a78bfa;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 1rem;
+    }
+
+    .tag {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      background: var(--border);
+      color: var(--muted);
+    }
+
+    .card-location {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .card-location i {
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 1rem;
+    }
+
+    .card-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .card-btn.connect {
+      background: var(--accent);
+      color: white;
+    }
+
+    .card-btn.connect:hover {
+      background: #e55a28;
+    }
+
+    .card-btn.view {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .card-btn.view:hover {
+      background: rgba(124, 58, 237, 0.2);
+      color: #a78bfa;
+    }
+
+    /* ======= SEARCH BAR ======= */
+    .search-bar {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-input-wrap {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+
+    .search-input-wrap i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+
+    .search-input-wrap input {
+      padding-left: 40px;
+    }
+
+    .filter-select {
+      min-width: 150px;
+      padding: 10px 14px;
+    }
+
+    /* ======= PROFILE FORM ======= */
+    .profile-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 700px;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-avatar-big {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .profile-header-info h2 {
+      font-size: 1.4rem;
+    }
+
+    .profile-header-info p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .skills-input-wrap {
+      position: relative;
+    }
+
+    .skills-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      background: rgba(124, 58, 237, 0.15);
+      color: #a78bfa;
+      border: 1px solid rgba(124, 58, 237, 0.2);
+    }
+
+    .skill-tag button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #a78bfa;
+      font-size: 0.9rem;
+      padding: 0;
+      line-height: 1;
+    }
+
+    /* ======= OPPORTUNITIES ======= */
+    .opp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      transition: all 0.2s;
+    }
+
+    .opp-card:hover {
+      border-color: rgba(124, 58, 237, 0.3);
+    }
+
+    .opp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+
+    .opp-type {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .opp-type.vacancy {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .opp-type.help {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold);
+    }
+
+    .opp-type.collab {
+      background: rgba(124, 58, 237, 0.1);
+      color: #a78bfa;
+    }
+
+    .opp-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .opp-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .opp-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .opp-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      gap: 1rem;
+    }
+
+    /* ======= ADMIN ======= */
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .admin-table th,
+    .admin-table td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .admin-table th {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .status-badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .status-badge.pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold);
+    }
+
+    .status-badge.approved {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .status-badge.rejected {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .action-btn {
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .action-btn.approve {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+    }
+
+    .action-btn.approve:hover {
+      background: rgba(16, 185, 129, 0.3);
+    }
+
+    .action-btn.reject {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+
+    .action-btn.reject:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    /* ======= DETAIL MODAL ======= */
+    .detail-modal .modal {
+      max-width: 600px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .detail-section {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .detail-section h4 {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.75rem;
+    }
+
+    .detail-section p {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ======= REQUEST MODAL ======= */
+    .request-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 1.2rem;
+    }
+
+    .req-chip {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .req-chip.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(255, 107, 53, 0.1);
+    }
+
+    /* ======= TOAST ======= */
+    .toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .toast {
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 260px;
+    }
+
+    .toast.success {
+      border-left: 3px solid var(--success);
+    }
+
+    .toast.error {
+      border-left: 3px solid var(--danger);
+    }
+
+    .toast.info {
+      border-left: 3px solid var(--accent2);
+    }
+
+    /* ======= EMPTY STATE ======= */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--muted);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: var(--border);
+    }
+
+    .empty-state p {
+      font-size: 0.95rem;
+    }
+
+    /* ======= ANIMATIONS ======= */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.6;
+      }
+    }
+
+    /* ======= GROUP CHAT ======= */
+    #gcMessagesArea::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #gcMessagesArea::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    .gc-msg-wrap {
+      display: flex;
+      gap: 10px;
+      max-width: 72%;
+      animation: fadeUp 0.18s ease;
+    }
+
+    .gc-msg-wrap.mine {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .gc-msg-wrap.others {
+      align-self: flex-start;
+    }
+
+    .gc-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      color: white;
+      font-size: 0.72rem;
+      align-self: flex-end;
+    }
+
+    .gc-bubble-group {
+      display: flex;
+      flex-direction: column;
+      max-width: 100%;
+    }
+
+    .gc-sender-name {
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: var(--accent2);
+    }
+
+    .gc-msg-wrap.mine .gc-sender-name {
+      display: none;
+    }
+
+    .gc-bubble {
+      padding: 9px 14px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      word-break: break-word;
+      max-width: 100%;
+    }
+
+    .gc-msg-wrap.mine .gc-bubble {
+      background: linear-gradient(135deg, var(--accent), #d4522a);
+      color: white;
+      border-radius: 18px 18px 4px 18px;
+    }
+
+    .gc-msg-wrap.others .gc-bubble {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 18px 4px;
+    }
+
+    .gc-time {
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .gc-msg-wrap.mine .gc-time {
+      text-align: right;
+    }
+
+    .gc-date-divider {
+      align-self: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--border);
+      padding: 3px 12px;
+      border-radius: 20px;
+      margin: 6px 0;
+    }
+
+    .gc-typing {
+      align-self: flex-start;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 6px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gc-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: gcDot 1.2s infinite;
+    }
+
+    .gc-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .gc-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes gcDot {
+
+      0%,
+      60%,
+      100% {
+        transform: translateY(0)
+      }
+
+      30% {
+        transform: translateY(-6px)
+      }
+    }
+
+    /* ======= RESPONSIVE ======= */
+    @media (max-width: 768px) {
+      .dash-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      nav {
+        padding: 0 1rem;
+      }
+
+      .dash-main {
+        padding: 1rem;
+      }
+    }
+
+    /* ======= MISC ======= */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .phone-prefix {
+      display: flex;
+      gap: 0;
+    }
+
+    .phone-prefix .prefix {
+      padding: 12px 14px;
+      border-radius: 10px 0 0 10px;
+      border: 1px solid var(--border);
+      border-right: none;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .phone-prefix input {
+      border-radius: 0 10px 10px 0;
+    }
+
+    .pending-banner {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      max-width: 480px;
+      margin: 4rem auto;
+    }
+
+    .pending-banner i {
+      font-size: 2.5rem;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+
+    .pending-banner h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .pending-banner p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* ======= STARTUP PORTFOLIO ======= */
+    .startup-portfolio-section {
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .startup-portfolio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+    }
+
+    .startup-portfolio-header h3 {
+      font-size: 1.1rem;
+    }
+
+    .startup-portfolio-header span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-add-startup {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: 1px dashed var(--accent2);
+      background: rgba(124, 58, 237, 0.07);
+      color: var(--accent2);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+      width: 100%;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+
+    .btn-add-startup:hover {
+      background: rgba(124, 58, 237, 0.15);
+      border-style: solid;
+    }
+
+    .startup-card-edit {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+      margin-bottom: 1rem;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .startup-card-edit:hover {
+      border-color: rgba(124, 58, 237, 0.3);
+    }
+
+    .startup-card-edit-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .startup-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      flex-shrink: 0;
+    }
+
+    .startup-card-edit-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .startup-name-inline {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .btn-remove-startup {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-remove-startup:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .startup-links-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .link-input-wrap {
+      position: relative;
+    }
+
+    .link-input-wrap i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      width: 16px;
+      text-align: center;
+    }
+
+    .link-input-wrap input {
+      padding-left: 36px;
+      font-size: 0.85rem;
+    }
+
+    .link-icon-website {
+      color: var(--accent);
+    }
+
+    .link-icon-app {
+      color: #10b981;
+    }
+
+    .link-icon-linkedin {
+      color: #0a66c2;
+    }
+
+    .link-icon-instagram {
+      color: #e1306c;
+    }
+
+    .link-icon-twitter {
+      color: #1da1f2;
+    }
+
+    .link-icon-youtube {
+      color: #ff0000;
+    }
+
+    .link-icon-playstore {
+      color: #34a853;
+    }
+
+    .link-icon-appstore {
+      color: #0071e3;
+    }
+
+    .team-size-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 0.75rem;
+    }
+
+    .team-size-wrap label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      margin: 0;
+    }
+
+    .team-size-wrap input {
+      max-width: 80px;
+      text-align: center;
+    }
+
+    .team-size-wrap select {
+      max-width: 140px;
+    }
+
+    /* Startup cards in member view */
+    .startup-portfolio-view {
+      margin-top: 1.5rem;
+    }
+
+    .startup-view-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem;
+      margin-bottom: 0.75rem;
+      transition: border-color 0.2s;
+    }
+
+    .startup-view-card:hover {
+      border-color: rgba(255, 107, 53, 0.2);
+    }
+
+    .startup-view-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 0.75rem;
+    }
+
+    .startup-emoji {
+      font-size: 1.5rem;
+    }
+
+    .startup-view-info h4 {
+      font-size: 1rem;
+      margin-bottom: 2px;
+    }
+
+    .startup-view-info p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .startup-links-display {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 0.75rem;
+    }
+
+    .startup-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-decoration: none;
+      transition: all 0.2s;
+      background: var(--card);
+    }
+
+    .startup-link-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .startup-team-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      background: rgba(124, 58, 237, 0.1);
+      color: #a78bfa;
+      margin-top: 8px;
+    }
+
+    /* Member card startup count badge */
+    .startup-count-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      background: rgba(255, 107, 53, 0.1);
+      color: var(--accent);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Startup Brainstorm Hub</div>
+    <div class="nav-right">
+      <button class="lang-toggle" onclick="toggleLang()" id="langBtn">हिंदी</button>
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn"><i class="fas fa-moon"></i></button>
+      <button class="nav-btn ghost" onclick="openModal('joinModal')" id="joinNavBtn" data-en="Request Access"
+        data-hi="जॉइन करें">Request Access</button>
+      <button class="nav-btn primary" onclick="openModal('loginModal')" id="loginNavBtn" data-en="Sign In"
+        data-hi="साइन इन">Sign In</button>
+      <button class="nav-btn ghost" onclick="logout()" id="logoutBtn" style="display:none;" data-en="Logout"
+        data-hi="लॉगआउट">Logout</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div id="hero-page" class="page active">
+    <div class="hero">
+      <div>
+        <div class="hero-badge"><i class="fas fa-circle-dot pulse"
+            style="color:var(--success);margin-right:6px;font-size:0.7rem;"></i><span
+            data-en="India's Founder Private Network" data-hi="Founders का प्राइवेट नेटवर्क">India's Founder Private
+            Network</span></div>
+        <h1><span data-en="Where Founders" data-hi="जहाँ Founders">Where Founders</span><br><span
+            data-en="Find Each Other" data-hi="मिलते हैं">Find Each Other</span></h1>
+        <p data-en="A private network for verified founders & co-founders. Connect, collaborate, and grow together."
+          data-hi="Verified founders का network। मिलो, मिलकर बनाओ, साथ बढ़ो।">A private network for verified founders &
+          co-founders. Connect, collaborate, and grow together.</p>
+        <div class="hero-actions">
+          <button class="btn-hero primary" onclick="openModal('joinModal')"><i class="fas fa-user-plus"
+              style="margin-right:8px;"></i><span data-en="Request to Join" data-hi="जॉइन के लिए रिक्वेस्ट करें">Request
+              to Join</span></button>
+          <button class="btn-hero outline" onclick="openModal('loginModal')"><i class="fas fa-sign-in-alt"
+              style="margin-right:8px;"></i><span data-en="Already a Member?" data-hi="पहले से मेंबर?">Already a
+              Member?</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num" id="statMembers">—</div>
+        <div class="stat-label" data-en="Members" data-hi="सदस्य">Members</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="statBiz">—</div>
+        <div class="stat-label" data-en="Businesses" data-hi="व्यवसाय">Businesses</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="statOpps">—</div>
+        <div class="stat-label" data-en="Open Opportunities" data-hi="खुले अवसर">Open Opportunities</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard-page" class="page">
+    <div class="dash-layout">
+      <aside class="sidebar">
+        <div class="sidebar-user">
+          <div class="avatar" id="sidebarAvatar">?</div>
+          <div class="sidebar-user-name" id="sidebarName">—</div>
+          <div class="sidebar-user-role" id="sidebarRole">—</div>
+          <div class="sidebar-user-phone" id="sidebarPhone">—</div>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a onclick="showSection('members')" class="active" id="nav-members"><i class="fas fa-users"></i><span
+                data-en="Members" data-hi="सदस्य">Members</span></a></li>
+          <li><a onclick="showSection('opportunities')" id="nav-opportunities"><i class="fas fa-rocket"></i><span
+                data-en="Opportunities" data-hi="अवसर">Opportunities</span></a></li>
+          <li><a onclick="showSection('groupchat')" id="nav-groupchat"><i class="fas fa-comments"></i><span
+                data-en="Group Chat" data-hi="ग्रुप चैट">Group Chat</span><span id="gcUnreadBadge"
+                style="display:none;background:var(--accent);color:white;font-size:0.65rem;padding:2px 6px;border-radius:10px;margin-left:6px;font-weight:700;min-width:18px;text-align:center;"></span></a>
+          </li>
+          <li><a onclick="showSection('profile')" id="nav-profile"><i class="fas fa-user-circle"></i><span
+                data-en="My Profile" data-hi="मेरी प्रोफ़ाइल">My Profile</span></a></li>
+          <li id="adminNavItem" style="display:none;"><a onclick="showSection('admin')" id="nav-admin"><i
+                class="fas fa-shield-alt"></i><span data-en="Admin Panel" data-hi="एडमिन पैनल">Admin Panel</span></a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="dash-main">
+        <!-- MEMBERS -->
+        <div class="dash-section active" id="section-members">
+          <div class="section-header">
+            <h2 data-en="Member Directory" data-hi="सदस्य निर्देशिका">Member Directory</h2>
+          </div>
+          <div class="search-bar">
+            <div class="search-input-wrap" style="flex:2">
+              <i class="fas fa-search"></i>
+              <input type="text" id="searchInput" placeholder="Search name, business, skill..."
+                oninput="filterMembers()">
+            </div>
+            <select class="filter-select" id="filterStatus" onchange="filterMembers()">
+              <option value="">All Status</option>
+              <option value="building">Building</option>
+              <option value="looking">Looking</option>
+              <option value="open">Open to Connect</option>
+            </select>
+            <select class="filter-select" id="filterCity" onchange="filterMembers()">
+              <option value="">All Cities</option>
+            </select>
+          </div>
+          <div class="members-grid" id="membersGrid">
+            <div class="empty-state" style="grid-column:1/-1">
+              <div class="pulse"><i class="fas fa-circle-notch fa-spin"></i></div>
+              <p>Loading members...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- OPPORTUNITIES -->
+        <div class="dash-section" id="section-opportunities">
+          <div class="section-header">
+            <h2 data-en="Opportunities" data-hi="अवसर">Opportunities</h2>
+            <button class="nav-btn primary" onclick="openModal('addOppModal')" data-en="+ Post" data-hi="+ पोस्ट करें">+
+              Post</button>
+          </div>
+          <div id="oppsList">
+            <div class="empty-state"><i class="fas fa-rocket"></i>
+              <p>Loading opportunities...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="dash-section" id="section-profile">
+          <div class="section-header">
+            <h2 data-en="My Profile" data-hi="मेरी प्रोफ़ाइल">My Profile</h2>
+            <button class="nav-btn primary" id="saveProfileBtn" onclick="saveProfile()" data-en="Save Changes"
+              data-hi="सेव करें">Save Changes</button>
+          </div>
+          <div class="profile-card">
+            <div class="profile-header">
+              <div class="profile-avatar-big" id="profileAvatarBig">?</div>
+              <div class="profile-header-info">
+                <h2 id="profileHeaderName">Your Name</h2>
+                <p id="profileHeaderPhone">+91 XXXXXXXXXX</p>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label data-en="Full Name" data-hi="पूरा नाम">Full Name</label>
+                <input id="pName" type="text" placeholder="Rahul Sharma">
+              </div>
+              <div class="form-group">
+                <label data-en="Current City" data-hi="शहर">Current City</label>
+                <input id="pCity" type="text" placeholder="Mumbai">
+              </div>
+            </div>
+            <div class="form-group">
+              <label data-en="Business / Startup Name" data-hi="बिज़नेस का नाम">Business / Startup Name</label>
+              <input id="pBusiness" type="text" placeholder="e.g. TechCo AI">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label data-en="Industry / Domain" data-hi="इंडस्ट्री">Industry / Domain</label>
+                <select id="pIndustry">
+                  <option value="">Select Industry</option>
+                  <option>Tech / SaaS</option>
+                  <option>E-Commerce</option>
+                  <option>Fintech</option>
+                  <option>Edtech</option>
+                  <option>Healthtech</option>
+                  <option>Marketing</option>
+                  <option>Manufacturing</option>
+                  <option>Real Estate</option>
+                  <option>Food & Beverage</option>
+                  <option>Media / Content</option>
+                  <option>Consulting</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label data-en="Current Status" data-hi="अभी क्या कर रहे हैं">Current Status</label>
+                <select id="pStatus">
+                  <option value="building">🔨 Building</option>
+                  <option value="looking">🔍 Looking for Opportunities</option>
+                  <option value="open">🤝 Open to Connect</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label data-en="What are you building? (Tell your story)" data-hi="आप क्या बना रहे हैं?">What are you
+                building? (Tell your story)</label>
+              <textarea id="pBuilding" rows="3"
+                placeholder="Describe your venture, what problem you're solving..."></textarea>
+            </div>
+            <div class="form-group">
+              <label data-en="Your Goal / Vision" data-hi="आपका लक्ष्य">Your Goal / Vision</label>
+              <textarea id="pGoal" rows="2" placeholder="Where do you want to be in 1-3 years?"></textarea>
+            </div>
+            <div class="form-group">
+              <label data-en="Skills (Press Enter to add)" data-hi="स्किल्स (Enter दबाएं जोड़ने के लिए)">Skills (Press
+                Enter to add)</label>
+              <input id="skillInput" type="text" placeholder="e.g. React, Sales, Marketing..."
+                onkeydown="addSkill(event)">
+              <div class="skills-tags" id="skillsTags"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label data-en="Years of Experience" data-hi="अनुभव (साल)">Years of Experience</label>
+                <select id="pExp">
+                  <option value="0-1">0–1 years</option>
+                  <option value="1-3">1–3 years</option>
+                  <option value="3-5">3–5 years</option>
+                  <option value="5+">5+ years</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label data-en="How to Connect?" data-hi="कैसे जुड़ें?">How to Connect?</label>
+                <select id="pConnect">
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="call">Phone Call</option>
+                  <option value="email">Email</option>
+                  <option value="meet">In-Person Meeting</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label data-en="LinkedIn / Website (optional)" data-hi="LinkedIn / वेबसाइट (वैकल्पिक)">LinkedIn / Website
+                (optional)</label>
+              <input id="pLinkedin" type="text" placeholder="https://linkedin.com/in/yourprofile">
+            </div>
+            <div class="form-group">
+              <label data-en="What kind of help are you looking for?" data-hi="आपको किस तरह की मदद चाहिए?">What kind of
+                help are you looking for?</label>
+              <textarea id="pHelp" rows="2" placeholder="Funding, co-founder, tech help, sales..."></textarea>
+            </div>
+
+            <!-- STARTUP PORTFOLIO -->
+            <div class="startup-portfolio-section">
+              <div class="startup-portfolio-header">
+                <h3>🚀 My Startups / Ventures</h3>
+                <span id="startupCountLabel"
+                  style="font-size:0.8rem;color:var(--muted);background:var(--border);padding:3px 10px;border-radius:20px;">0
+                  added</span>
+              </div>
+              <p style="font-size:0.83rem;color:var(--muted);margin-bottom:1.2rem;">Har ek startup ki detail alag se add
+                karo — website, app, team size, social links sab.</p>
+              <div id="startupsContainer"></div>
+              <button class="btn-add-startup" onclick="addStartupCard()">
+                <i class="fas fa-plus-circle"></i> Add Startup / Venture
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GROUP CHAT -->
+        <div class="dash-section" id="section-groupchat">
+          <div
+            style="display:flex;flex-direction:column;height:calc(100vh - 130px);background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;">
+
+            <!-- Chat Header -->
+            <div
+              style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;gap:1rem;">
+              <div
+                style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;">
+                👥</div>
+              <div style="flex:1;">
+                <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;">Startup Brainstorm Hub Group
+                </div>
+                <div id="gcMemberCount" style="font-size:0.75rem;color:var(--muted);margin-top:1px;">Loading members...
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;" id="gcOnlineAvatars"></div>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="gcMessagesArea"
+              style="flex:1;overflow-y:auto;padding:1.2rem 1.5rem;display:flex;flex-direction:column;gap:0.5rem;"></div>
+
+            <!-- Input Area -->
+            <div
+              style="padding:1rem 1.5rem;border-top:1px solid var(--border);background:var(--surface);display:flex;gap:0.75rem;align-items:flex-end;">
+              <div
+                style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;color:white;font-size:0.85rem;flex-shrink:0;"
+                id="gcMyAvatar">?</div>
+              <textarea id="gcMsgInput" rows="1" placeholder="Kuch likho... (Enter = send, Shift+Enter = new line)"
+                style="flex:1;resize:none;border-radius:14px;padding:10px 16px;font-size:0.9rem;max-height:120px;overflow-y:auto;background:var(--bg);"
+                onkeydown="gcInputKeydown(event)" oninput="gcAutoResize(this)"></textarea>
+              <button onclick="sendGroupMessage()" id="gcSendBtn"
+                style="width:44px;height:44px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:transform 0.15s;flex-shrink:0;"
+                onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ADMIN -->
+        <div class="dash-section" id="section-admin">
+          <div class="section-header">
+            <h2 data-en="Admin Panel" data-hi="एडमिन पैनल">Admin Panel</h2>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;">
+            <table class="admin-table" id="adminTable">
+              <thead>
+                <tr>
+                  <th data-en="Name" data-hi="नाम">Name</th>
+                  <th data-en="Phone" data-hi="फ़ोन">Phone</th>
+                  <th data-en="Business" data-hi="बिज़नेस">Business</th>
+                  <th data-en="Requested" data-hi="अनुरोध">Requested</th>
+                  <th data-en="Status" data-hi="स्थिति">Status</th>
+                  <th data-en="Actions" data-hi="कार्रवाई">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody">
+                <tr>
+                  <td colspan="6" style="text-align:center;padding:2rem;color:var(--muted);">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- PENDING PAGE -->
+  <div id="pending-page" class="page">
+    <div class="pending-banner">
+      <i class="fas fa-clock"></i>
+      <h3 data-en="Request Submitted!" data-hi="रिक्वेस्ट भेजी गई!">Request Submitted!</h3>
+      <p data-en="Your join request is under review. Admin will approve you soon. You'll be able to login once approved."
+        data-hi="आपकी जॉइन रिक्वेस्ट रिव्यू में है। एडमिन जल्द अप्रूव करेगा। अप्रूव होने के बाद आप लॉगिन कर सकते हैं।">
+        Your join request is under review. Admin will approve you soon. You'll be able to login once approved.</p>
+    </div>
+  </div>
+
+  <!-- ========== MODALS ========== -->
+
+  <!-- JOIN MODAL -->
+  <div class="modal-overlay" id="joinModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('joinModal')"><i class="fas fa-times"></i></button>
+      <h2 data-en="Request Access" data-hi="एक्सेस के लिए अनुरोध करें">Request Access</h2>
+      <p class="sub" data-en="Fill in your details. Admin will review and approve your request."
+        data-hi="अपनी जानकारी भरें। एडमिन रिव्यू करके अप्रूव करेगा।">Fill in your details. Admin will review and approve
+        your request.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-en="Full Name *" data-hi="पूरा नाम *">Full Name *</label>
+          <input id="joinName" type="text" placeholder="Rahul Sharma">
+        </div>
+        <div class="form-group">
+          <label data-en="City *" data-hi="शहर *">City *</label>
+          <input id="joinCity" type="text" placeholder="Mumbai">
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-en="Phone Number *" data-hi="फ़ोन नंबर *">Phone Number *</label>
+        <div class="phone-prefix">
+          <span class="prefix">+91</span>
+          <input id="joinPhone" type="tel" maxlength="10" placeholder="9876543210">
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-en="Business Name" data-hi="बिज़नेस नाम">Business Name</label>
+        <input id="joinBusiness" type="text" placeholder="Your startup or business">
+      </div>
+      <div class="form-group">
+        <label data-en="What do you do? (brief)" data-hi="आप क्या करते हैं?">What do you do? (brief)</label>
+        <textarea id="joinWhat" rows="2" placeholder="Brief description of your work..."></textarea>
+      </div>
+      <div class="form-group">
+        <label data-en="How are you from the WhatsApp group?" data-hi="WhatsApp ग्रुप से कैसे जानते हैं?">How are you
+          from the WhatsApp group?</label>
+        <input id="joinRef" type="text" placeholder="Referred by / Group member">
+      </div>
+      <button class="btn-submit" id="joinSubmitBtn" onclick="submitJoinRequest()"><i class="fas fa-paper-plane"
+          style="margin-right:8px;"></i><span data-en="Submit Request" data-hi="रिक्वेस्ट भेजें">Submit
+          Request</span></button>
+    </div>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('loginModal')"><i class="fas fa-times"></i></button>
+      <h2 data-en="Welcome Back" data-hi="वापस आएं">Welcome Back</h2>
+      <p class="sub" data-en="Enter your phone number to sign in." data-hi="साइन इन के लिए अपना फ़ोन नंबर डालें।">Enter
+        your phone number to sign in.</p>
+      <div class="form-group">
+        <label data-en="Phone Number" data-hi="फ़ोन नंबर">Phone Number</label>
+        <div class="phone-prefix">
+          <span class="prefix">+91</span>
+          <input id="loginPhone" type="tel" maxlength="10" placeholder="9876543210"
+            onkeydown="if(event.key==='Enter')loginUser()">
+        </div>
+      </div>
+      <button class="btn-submit" onclick="loginUser()"><i class="fas fa-sign-in-alt" style="margin-right:8px;"></i><span
+          data-en="Sign In" data-hi="साइन इन">Sign In</span></button>
+      <div style="text-align:center;margin-top:1rem;">
+        <small style="color:var(--muted);" data-en="Don't have access? " data-hi="एक्सेस नहीं है? ">Don't have access?
+        </small>
+        <small style="color:var(--accent);cursor:pointer;" onclick="closeModal('loginModal');openModal('joinModal');"
+          data-en="Request to join →" data-hi="जॉइन के लिए अनुरोध करें →">Request to join →</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEMBER DETAIL MODAL -->
+  <div class="modal-overlay detail-modal" id="detailModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('detailModal')"><i class="fas fa-times"></i></button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- CONNECT / REQUEST MODAL -->
+  <div class="modal-overlay" id="connectModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('connectModal')"><i class="fas fa-times"></i></button>
+      <h2 data-en="Send a Request" data-hi="रिक्वेस्ट भेजें">Send a Request</h2>
+      <p class="sub" id="connectTo"></p>
+      <div class="form-group">
+        <label data-en="Type of Request" data-hi="रिक्वेस्ट का प्रकार">Type of Request</label>
+        <div class="request-chips">
+          <button class="req-chip active" data-val="collaborate" onclick="selectChip(this)">🤝 Collaborate</button>
+          <button class="req-chip" data-val="help" onclick="selectChip(this)">🆘 Need Help</button>
+          <button class="req-chip" data-val="mentor" onclick="selectChip(this)">🧠 Mentorship</button>
+          <button class="req-chip" data-val="invest" onclick="selectChip(this)">💰 Investment Talk</button>
+          <button class="req-chip" data-val="hire" onclick="selectChip(this)">👷 Hire</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-en="Your Message" data-hi="आपका संदेश">Your Message</label>
+        <textarea id="connectMsg" rows="3" placeholder="Tell them what you're looking for..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="sendRequest()"><i class="fas fa-paper-plane"
+          style="margin-right:8px;"></i><span data-en="Send Request" data-hi="भेजें">Send Request</span></button>
+    </div>
+  </div>
+
+  <!-- ADD OPPORTUNITY MODAL -->
+  <div class="modal-overlay" id="addOppModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('addOppModal')"><i class="fas fa-times"></i></button>
+      <h2 data-en="Post an Opportunity" data-hi="अवसर पोस्ट करें">Post an Opportunity</h2>
+      <p class="sub" data-en="Let others know about your need, vacancy, or collaboration offer."
+        data-hi="अपनी ज़रूरत, वैकेंसी या कोलेबोरेशन के बारे में बताएं।">Let others know about your need, vacancy, or
+        collaboration offer.</p>
+      <div class="form-group">
+        <label data-en="Type" data-hi="प्रकार">Type</label>
+        <select id="oppType">
+          <option value="vacancy">💼 Vacancy / Job Opening</option>
+          <option value="help">🙏 Seeking Help</option>
+          <option value="collab">🤝 Collaboration</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label data-en="Title" data-hi="शीर्षक">Title</label>
+        <input id="oppTitle" type="text" placeholder="e.g. Looking for a React Developer">
+      </div>
+      <div class="form-group">
+        <label data-en="Description" data-hi="विवरण">Description</label>
+        <textarea id="oppDesc" rows="3" placeholder="Describe the opportunity in detail..."></textarea>
+      </div>
+      <div class="form-group">
+        <label data-en="Requirements / Skills needed" data-hi="ज़रूरी स्किल्स">Requirements / Skills needed</label>
+        <input id="oppReq" type="text" placeholder="e.g. React, Node.js, 2+ years exp">
+      </div>
+      <button class="btn-submit" onclick="postOpportunity()"><i class="fas fa-bullhorn"
+          style="margin-right:8px;"></i><span data-en="Post Opportunity" data-hi="पोस्ट करें">Post
+          Opportunity</span></button>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // =========================================
+    // STATE
+    // =========================================
+    let currentLang = 'en';
+    let currentUser = null;
+    let allMembers = [];
+    let userSkills = [];
+    let connectTargetId = null;
+    let connectTargetName = null;
+    let selectedReqType = 'collaborate';
+
+    // =========================================
+    // DEMO MODE (when Firebase not configured)
+    // =========================================
+    const DEMO_MODE = false; // Set to false when Firebase is configured
+
+    const demoMembers = [
+      {
+        id: '1', name: 'Arjun Mehta', phone: '+919876543210', city: 'Mumbai', business: 'TechFlow AI', industry: 'Tech / SaaS', status: 'building', building: 'Building an AI-powered CRM for SMBs. We have 50 beta users and growing.', goal: 'Reach ₹1Cr ARR in 18 months', skills: ['AI/ML', 'Product', 'Sales'], connect: 'whatsapp', exp: '3-5', linkedin: '', help: 'Looking for a CTO co-founder', approved: true, role: 'member',
+        startups: [
+          { name: 'TechFlow AI', industry: 'Tech / SaaS', description: 'AI-powered CRM for SMBs. Automates sales pipeline and customer communication.', stage: 'early', teamSize: '8', teamRole: 'CEO & Founder', founded: '2023', website: 'https://techflow.ai', appLink: '', playstore: '', appstore: '', linkedin: 'https://linkedin.com/company/techflow', instagram: '', twitter: 'https://twitter.com/techflowai', youtube: '' },
+          { name: 'DevHire', industry: 'Consulting', description: 'Connecting tech talent with startups in tier-2 cities.', stage: 'mvp', teamSize: '3', teamRole: 'Co-founder', founded: '2024', website: '', appLink: '', playstore: '', appstore: '', linkedin: '', instagram: 'https://instagram.com/devhire', twitter: '', youtube: '' }
+        ]
+      },
+      { id: '2', name: 'Priya Kapoor', phone: '+919765432109', city: 'Delhi', business: 'GreenLeaf Foods', industry: 'Food & Beverage', status: 'open', building: 'Organic food delivery platform connecting farmers to homes.', goal: 'Expand to 10 cities by 2025', skills: ['Marketing', 'Branding', 'Operations'], connect: 'call', exp: '1-3', linkedin: '', help: 'Need digital marketing expert', approved: true, role: 'member' },
+      { id: '3', name: 'Ravi Shankar', phone: '+919654321098', city: 'Bangalore', business: 'EduNxt', industry: 'Edtech', status: 'looking', building: 'Online skill development platform for tier-2 cities.', goal: 'Impact 1M students', skills: ['EdTech', 'Growth', 'Python'], connect: 'email', exp: '5+', linkedin: '', help: 'Seeking Series A investors', approved: true, role: 'member' },
+      { id: '4', name: 'Sneha Gupta', phone: '+919543210987', city: 'Pune', business: 'FinSmart', industry: 'Fintech', status: 'building', building: 'Personal finance management app with AI budgeting.', goal: '500K users in Year 1', skills: ['Finance', 'React', 'UX Design'], connect: 'whatsapp', exp: '3-5', linkedin: '', help: 'Looking for iOS developer', approved: true, role: 'member' },
+      { id: '5', name: 'Karan Verma', phone: '+919432109876', city: 'Hyderabad', business: 'LogiTrack', industry: 'Tech / SaaS', status: 'open', building: 'B2B logistics SaaS for last-mile delivery.', goal: 'Profitable in 2 years', skills: ['SaaS', 'Sales', 'SQL'], connect: 'meet', exp: '5+', linkedin: '', help: 'Need sales team', approved: true, role: 'member' },
+    ];
+
+    const demoOpps = [
+      { id: 'o1', type: 'vacancy', title: 'React Developer Needed', desc: 'Looking for experienced React developer for 3-month contract.', req: 'React, Node.js, 2+ years', postedBy: 'Sneha Gupta', postedById: '4', createdAt: { seconds: Date.now() / 1000 } },
+      { id: 'o2', type: 'help', title: 'Need Digital Marketing Expert', desc: 'Organic food startup needs help with social media and performance marketing.', req: 'Facebook Ads, Instagram, SEO', postedBy: 'Priya Kapoor', postedById: '2', createdAt: { seconds: Date.now() / 1000 - 86400 } },
+      { id: 'o3', type: 'collab', title: 'EdTech x FinTech Collaboration', desc: 'Looking to integrate financial literacy into our edtech platform. Seeking fintech founder for partnership.', req: 'Fintech knowledge, B2C', postedBy: 'Ravi Shankar', postedById: '3', createdAt: { seconds: Date.now() / 1000 - 172800 } },
+    ];
+
+    // =========================================
+    // FIREBASE READY
+    // =========================================
+    document.addEventListener('firebase-ready', () => {
+      console.log('Firebase ready');
+    });
+
+    // =========================================
+    // INIT
+    // =========================================
+    window.addEventListener('load', () => {
+      const saved = localStorage.getItem('fc_user');
+      if (saved) {
+        currentUser = JSON.parse(saved);
+        showDashboard();
+      }
+      updateStats();
+      applyLang();
+    });
+
+    function updateStats() {
+      if (DEMO_MODE) {
+        document.getElementById('statMembers').textContent = demoMembers.length;
+        document.getElementById('statBiz').textContent = demoMembers.filter(m => m.business).length;
+        document.getElementById('statOpps').textContent = demoOpps.length;
+        return;
+      }
+      // Firebase stats
+      if (!window._dbReady) { document.addEventListener('firebase-ready', updateStats); return; }
+      const { collection, getDocs, query, where } = window._fb;
+      const db = window._db;
+      getDocs(query(collection(db, 'users'), where('approved', '==', true))).then(s => {
+        document.getElementById('statMembers').textContent = s.size;
+        document.getElementById('statBiz').textContent = s.docs.filter(d => d.data().business).length;
+      });
+      getDocs(collection(db, 'opportunities')).then(s => {
+        document.getElementById('statOpps').textContent = s.size;
+      });
+    }
+
+    // =========================================
+    // AUTH
+    // =========================================
+    async function submitJoinRequest() {
+      const name = document.getElementById('joinName').value.trim();
+      const phone = document.getElementById('joinPhone').value.trim();
+      const city = document.getElementById('joinCity').value.trim();
+      const business = document.getElementById('joinBusiness').value.trim();
+      const what = document.getElementById('joinWhat').value.trim();
+      const ref = document.getElementById('joinRef').value.trim();
+
+      if (!name || !phone || phone.length < 10) { showToast('Please fill name and valid phone number', 'error'); return; }
+
+      const userData = {
+        name, phone: '+91' + phone, city, business, building: what, refBy: ref,
+        approved: false, role: 'member', status: 'building', skills: [], createdAt: new Date().toISOString()
+      };
+
+      document.getElementById('joinSubmitBtn').disabled = true;
+
+      if (DEMO_MODE) {
+        closeModal('joinModal');
+        showToast('Request submitted! Admin will review shortly.', 'success');
+        showPage('pending-page');
+        updateNavForLogout();
+        setTimeout(() => { document.getElementById('joinSubmitBtn').disabled = false; }, 2000);
+        return;
+      }
+
+      // Firebase
+      const { doc, setDoc, getDoc } = window._fb;
+      const db = window._db;
+      const id = 'user_' + phone.replace(/\D/g, '');
+      const existing = await getDoc(doc(db, 'users', id));
+      if (existing.exists()) {
+        showToast('This phone is already registered!', 'error');
+        document.getElementById('joinSubmitBtn').disabled = false;
+        return;
+      }
+      try {
+        await setDoc(doc(db, 'users', id), { ...userData, id });
+        closeModal('joinModal');
+        showToast('Request submitted! Admin will review shortly.', 'success');
+        showPage('pending-page');
+        updateNavForLogout();
+      } catch (e) { showToast('Error: ' + e.message, 'error'); }
+      document.getElementById('joinSubmitBtn').disabled = false;
+    }
+
+    async function loginUser() {
+      const phone = document.getElementById('loginPhone').value.trim();
+      if (!phone || phone.length < 10) { showToast('Enter valid phone number', 'error'); return; }
+      const fullPhone = '+91' + phone;
+
+      if (DEMO_MODE) {
+        // Demo: let any phone matching demo members login; or admin if 0000000000
+        if (phone === '0000000000') {
+          currentUser = { id: 'admin', name: 'Admin', phone: '+910000000000', role: 'admin', approved: true };
+          localStorage.setItem('fc_user', JSON.stringify(currentUser));
+          closeModal('loginModal');
+          showDashboard();
+          return;
+        }
+        const found = demoMembers.find(m => m.phone === fullPhone);
+        if (found) {
+          currentUser = found;
+          localStorage.setItem('fc_user', JSON.stringify(currentUser));
+          closeModal('loginModal');
+          showDashboard();
+        } else {
+          showToast('Phone not found or not approved. Demo members: 9876543210, 9765432109, 9654321098, 9543210987, 9432109876. Admin: 0000000000', 'info');
+        }
+        return;
+      }
+
+      // Firebase
+      const { doc, getDoc } = window._fb;
+      const db = window._db;
+      const id = 'user_' + fullPhone.replace(/\D/g, '');
+      try {
+        const snap = await getDoc(doc(db, 'users', id));
+        if (!snap.exists()) { showToast('No account found with this number. Please request access first.', 'error'); return; }
+        const user = snap.data();
+        if (!user.approved) { showToast('Your request is still pending approval.', 'info'); showPage('pending-page'); closeModal('loginModal'); return; }
+        currentUser = user;
+        localStorage.setItem('fc_user', JSON.stringify(currentUser));
+        closeModal('loginModal');
+        showDashboard();
+      } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('fc_user');
+      allMembers = [];
+      userSkills = [];
+      showPage('hero-page');
+      document.getElementById('joinNavBtn').style.display = '';
+      document.getElementById('loginNavBtn').style.display = '';
+      document.getElementById('logoutBtn').style.display = 'none';
+    }
+
+    function updateNavForLogout() {
+      document.getElementById('joinNavBtn').style.display = 'none';
+      document.getElementById('loginNavBtn').style.display = 'none';
+      document.getElementById('logoutBtn').style.display = '';
+    }
+
+    // =========================================
+    // DASHBOARD
+    // =========================================
+    function showDashboard() {
+      showPage('dashboard-page');
+      updateNavForLogout();
+      // Sidebar
+      const av = currentUser.name ? currentUser.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : '?';
+      document.getElementById('sidebarAvatar').textContent = av;
+      document.getElementById('sidebarName').textContent = currentUser.name || '—';
+      document.getElementById('sidebarRole').textContent = currentUser.industry || currentUser.business || 'Member';
+      document.getElementById('sidebarPhone').textContent = currentUser.phone || '';
+      document.getElementById('profileAvatarBig').textContent = av;
+      document.getElementById('profileHeaderName').textContent = currentUser.name || '—';
+      document.getElementById('profileHeaderPhone').textContent = currentUser.phone || '';
+
+      if (currentUser.role === 'admin') {
+        document.getElementById('adminNavItem').style.display = '';
+        loadAdminPanel();
+      }
+
+      // Pre-fill profile
+      fillProfile();
+      loadMembers();
+      loadOpportunities();
+    }
+
+    function showSection(s) {
+      document.querySelectorAll('.dash-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.sidebar-nav a').forEach(el => el.classList.remove('active'));
+      document.getElementById('section-' + s).classList.add('active');
+      document.getElementById('nav-' + s).classList.add('active');
+    }
+
+    // =========================================
+    // MEMBERS
+    // =========================================
+    async function loadMembers() {
+      if (DEMO_MODE) {
+        allMembers = demoMembers.filter(m => m.id !== currentUser.id && m.approved);
+        renderMembers(allMembers);
+        populateCityFilter();
+        return;
+      }
+      const { collection, getDocs, query, where } = window._fb;
+      const db = window._db;
+      const snap = await getDocs(query(collection(db, 'users'), where('approved', '==', true)));
+      allMembers = snap.docs.map(d => d.data()).filter(u => u.id !== currentUser.id);
+      renderMembers(allMembers);
+      populateCityFilter();
+    }
+
+    function renderMembers(members) {
+      const grid = document.getElementById('membersGrid');
+      if (!members.length) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><i class="fas fa-users-slash"></i><p>No members found.</p></div>';
+        return;
+      }
+      grid.innerHTML = members.map(m => `
+    <div class="member-card" onclick="openDetailModal('${m.id}')">
+      <div class="card-top">
+        <div class="card-avatar">${(m.name || '?').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)}</div>
+        <div class="card-info">
+          <h3>${m.name || '—'}</h3>
+          <p>${m.business || m.industry || '—'} ${m.city ? '• ' + m.city : ''}</p>
+        </div>
+      </div>
+      <div class="card-status ${m.status || 'open'}">
+        <i class="fas fa-circle" style="font-size:0.5rem;"></i>
+        ${m.status === 'building' ? '🔨 Building' : m.status === 'looking' ? '🔍 Looking' : '🤝 Open'}
+      </div>
+      <p style="font-size:0.83rem;color:var(--muted);line-height:1.5;margin-bottom:0.75rem;">${(m.building || '').slice(0, 80)}${m.building && m.building.length > 80 ? '...' : ''}</p>
+      <div class="card-tags">${(m.skills || []).slice(0, 3).map(s => `<span class="tag">${s}</span>`).join('')}</div>
+      <div class="card-location"><i class="fas fa-map-marker-alt"></i>${m.city || '—'}</div>
+      ${m.startups && m.startups.length ? `<div class="startup-count-badge"><i class="fas fa-rocket"></i>${m.startups.length} Startup${m.startups.length > 1 ? 's' : ''}</div>` : ''}
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="card-btn connect" onclick="openConnectModal('${m.id}','${m.name}')"><i class="fas fa-handshake"></i> Connect</button>
+        <button class="card-btn view" onclick="openDetailModal('${m.id}')"><i class="fas fa-eye"></i> View</button>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function populateCityFilter() {
+      const cities = [...new Set(allMembers.map(m => m.city).filter(Boolean))].sort();
+      const sel = document.getElementById('filterCity');
+      sel.innerHTML = '<option value="">All Cities</option>' + cities.map(c => `<option>${c}</option>`).join('');
+    }
+
+    function filterMembers() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const status = document.getElementById('filterStatus').value;
+      const city = document.getElementById('filterCity').value;
+      const filtered = allMembers.filter(m => {
+        const text = `${m.name} ${m.business} ${(m.skills || []).join(' ')} ${m.industry} ${m.building}`.toLowerCase();
+        return (!q || text.includes(q)) &&
+          (!status || m.status === status) &&
+          (!city || m.city === city);
+      });
+      renderMembers(filtered);
+    }
+
+    // =========================================
+    // MEMBER DETAIL
+    // =========================================
+    function renderStartupsView(startups) {
+      if (!startups || !startups.length) return '';
+      const stageLabels = { idea: '💡 Idea', mvp: '🔧 MVP', early: '🚀 Early Stage', growth: '📈 Growth', scaling: '⚡ Scaling', profitable: '💰 Profitable' };
+      const linkDefs = [
+        { key: 'website', icon: 'fa-globe', label: 'Website', color: 'var(--accent)' },
+        { key: 'appLink', icon: 'fa-mobile-alt', label: 'App', color: '#10b981' },
+        { key: 'playstore', icon: 'fa-google-play', label: 'Play Store', color: '#34a853' },
+        { key: 'appstore', icon: 'fa-app-store', label: 'App Store', color: '#0071e3' },
+        { key: 'linkedin', icon: 'fa-linkedin fab', label: 'LinkedIn', color: '#0a66c2' },
+        { key: 'instagram', icon: 'fa-instagram fab', label: 'Instagram', color: '#e1306c' },
+        { key: 'twitter', icon: 'fa-twitter fab', label: 'Twitter', color: '#1da1f2' },
+        { key: 'youtube', icon: 'fa-youtube fab', label: 'YouTube', color: '#ff0000' },
+      ];
+      return `
+    <div class="startup-portfolio-view">
+      <div style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem;">🚀 Startups & Ventures (${startups.length})</div>
+      ${startups.map((s, i) => `
+        <div class="startup-view-card">
+          <div class="startup-view-header">
+            <div class="startup-number">${i + 1}</div>
+            <div class="startup-view-info">
+              <h4>${s.name || 'Unnamed Startup'}</h4>
+              <p>${[s.industry, s.teamRole ? s.teamRole : '', s.founded ? 'Est. ' + s.founded : ''].filter(Boolean).join(' · ')}</p>
+            </div>
+            ${s.stage ? `<span style="margin-left:auto;font-size:0.75rem;padding:3px 10px;border-radius:20px;background:rgba(124,58,237,0.1);color:#a78bfa;">${stageLabels[s.stage] || s.stage}</span>` : ''}
+          </div>
+          ${s.description ? `<p style="font-size:0.85rem;color:var(--muted);line-height:1.6;">${s.description}</p>` : ''}
+          ${s.teamSize ? `<div class="startup-team-badge"><i class="fas fa-users"></i>${s.teamSize} Team Members</div>` : ''}
+          <div class="startup-links-display">
+            ${linkDefs.map(l => s[l.key] ? `
+              <a href="${s[l.key]}" target="_blank" class="startup-link-btn" onclick="event.stopPropagation()">
+                <i class="fas ${l.icon}" style="color:${l.color};"></i>${l.label}
+              </a>` : '').join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+    }
+
+    function openDetailModal(id) {
+      const m = allMembers.find(x => x.id == id) || (currentUser.id == id ? currentUser : null);
+      if (!m) return;
+      const av = (m.name || '?').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      document.getElementById('detailContent').innerHTML = `
+    <div style="display:flex;align-items:center;gap:1.2rem;margin-bottom:1.5rem;">
+      <div class="avatar" style="width:56px;height:56px;border-radius:14px;font-size:1.2rem;">${av}</div>
+      <div>
+        <h2 style="font-size:1.3rem;">${m.name || '—'}</h2>
+        <p style="color:var(--muted);font-size:0.85rem;">${m.business || ''} ${m.city ? '• ' + m.city : ''}</p>
+        <div class="card-status ${m.status || 'open'}" style="margin-top:6px;">${m.status === 'building' ? '🔨 Building' : m.status === 'looking' ? '🔍 Looking' : '🤝 Open'}</div>
+      </div>
+    </div>
+    <div class="detail-section"><h4>What They're Building</h4><p>${m.building || '—'}</p></div>
+    <div class="detail-section"><h4>Goal / Vision</h4><p>${m.goal || '—'}</p></div>
+    <div class="detail-section"><h4>Skills</h4><div class="card-tags">${(m.skills || []).map(s => `<span class="tag">${s}</span>`).join('') || '—'}</div></div>
+    <div class="detail-section"><h4>Looking For</h4><p>${m.help || '—'}</p></div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;flex:1;min-width:120px;">
+        <div style="font-size:0.75rem;color:var(--muted);">Industry</div>
+        <div style="font-size:0.9rem;margin-top:4px;">${m.industry || '—'}</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;flex:1;min-width:120px;">
+        <div style="font-size:0.75rem;color:var(--muted);">Experience</div>
+        <div style="font-size:0.9rem;margin-top:4px;">${m.exp || '—'}</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;flex:1;min-width:120px;">
+        <div style="font-size:0.75rem;color:var(--muted);">Connect via</div>
+        <div style="font-size:0.9rem;margin-top:4px;">${m.connect || '—'}</div>
+      </div>
+    </div>
+    ${m.linkedin ? `<div style="margin-top:1rem;"><a href="${m.linkedin}" target="_blank" style="color:var(--accent2);font-size:0.88rem;"><i class="fab fa-linkedin" style="margin-right:6px;"></i>${m.linkedin}</a></div>` : ''}
+    ${renderStartupsView(m.startups)}
+    <button class="btn-submit" style="margin-top:1.5rem;" onclick="closeModal('detailModal');openConnectModal('${m.id}','${m.name}')">
+      <i class="fas fa-handshake" style="margin-right:8px;"></i>Send Request
+    </button>
+  `;
+      openModal('detailModal');
+    }
+
+    // =========================================
+    // CONNECT
+    // =========================================
+    function openConnectModal(id, name) {
+      connectTargetId = id;
+      connectTargetName = name;
+      document.getElementById('connectTo').textContent = `To: ${name}`;
+      document.getElementById('connectMsg').value = '';
+      openModal('connectModal');
+    }
+
+    function selectChip(el) {
+      document.querySelectorAll('.req-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      selectedReqType = el.dataset.val;
+    }
+
+    async function sendRequest() {
+      const msg = document.getElementById('connectMsg').value.trim();
+      if (!msg) { showToast('Please write a message', 'error'); return; }
+      const req = {
+        from: currentUser.id, fromName: currentUser.name, fromPhone: currentUser.phone,
+        to: connectTargetId, toName: connectTargetName,
+        type: selectedReqType, message: msg, createdAt: new Date().toISOString()
+      };
+      if (DEMO_MODE) { closeModal('connectModal'); showToast(`Request sent to ${connectTargetName}!`, 'success'); return; }
+      const { collection, addDoc } = window._fb;
+      try {
+        await addDoc(window._fb.collection(window._db, 'requests'), req);
+        closeModal('connectModal');
+        showToast(`Request sent to ${connectTargetName}!`, 'success');
+      } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    }
+
+    // =========================================
+    // OPPORTUNITIES
+    // =========================================
+    async function loadOpportunities() {
+      if (DEMO_MODE) { renderOpportunities(demoOpps); return; }
+      const { collection, getDocs, orderBy, query } = window._fb;
+      try {
+        const snap = await getDocs(query(window._fb.collection(window._db, 'opportunities'), orderBy('createdAt', 'desc')));
+        renderOpportunities(snap.docs.map(d => d.data()));
+      } catch (e) { renderOpportunities([]); }
+    }
+
+    function renderOpportunities(opps) {
+      const el = document.getElementById('oppsList');
+      if (!opps.length) { el.innerHTML = '<div class="empty-state"><i class="fas fa-rocket"></i><p>No opportunities posted yet. Be the first!</p></div>'; return; }
+      el.innerHTML = opps.map(o => {
+        const typeLabel = o.type === 'vacancy' ? '💼 Vacancy' : o.type === 'help' ? '🙏 Seeking Help' : '🤝 Collaboration';
+        const typeClass = o.type;
+        const date = o.createdAt ? new Date(o.createdAt.seconds ? o.createdAt.seconds * 1000 : o.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
+        return `
+    <div class="opp-card">
+      <div class="opp-header">
+        <span class="opp-type ${typeClass}">${typeLabel}</span>
+        <span style="font-size:0.78rem;color:var(--muted);">${date}</span>
+      </div>
+      <h3>${o.title}</h3>
+      <p>${o.desc}</p>
+      ${o.req ? `<div class="card-tags" style="margin-top:0.75rem;">${o.req.split(',').map(r => `<span class="tag">${r.trim()}</span>`).join('')}</div>` : ''}
+      <div class="opp-footer">
+        <div class="opp-meta">
+          <span><i class="fas fa-user" style="margin-right:4px;"></i>${o.postedBy}</span>
+        </div>
+        <button class="card-btn connect" style="padding:7px 16px;max-width:140px;" onclick="openConnectModal('${o.postedById}','${o.postedBy}')"><i class="fas fa-paper-plane"></i> Respond</button>
+      </div>
+    </div>`;
+      }).join('');
+    }
+
+    async function postOpportunity() {
+      const type = document.getElementById('oppType').value;
+      const title = document.getElementById('oppTitle').value.trim();
+      const desc = document.getElementById('oppDesc').value.trim();
+      const req = document.getElementById('oppReq').value.trim();
+      if (!title || !desc) { showToast('Fill title and description', 'error'); return; }
+      const opp = { type, title, desc, req, postedBy: currentUser.name, postedById: currentUser.id, createdAt: new Date().toISOString() };
+
+      if (DEMO_MODE) {
+        demoOpps.unshift({ ...opp, id: 'o' + Date.now(), createdAt: { seconds: Date.now() / 1000 } });
+        renderOpportunities(demoOpps);
+        closeModal('addOppModal');
+        showToast('Opportunity posted!', 'success');
+        showSection('opportunities');
+        return;
+      }
+      const { addDoc, collection } = window._fb;
+      try {
+        await addDoc(window._fb.collection(window._db, 'opportunities'), opp);
+        closeModal('addOppModal');
+        showToast('Opportunity posted!', 'success');
+        loadOpportunities();
+      } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    }
+
+    // =========================================
+    // PROFILE
+    // =========================================
+    // =========================================
+    // STARTUPS
+    // =========================================
+    let userStartups = []; // Array of startup objects
+
+    function addStartupCard(data = null) {
+      const idx = userStartups.length;
+      const s = data || {
+        name: '', industry: '', description: '', stage: 'idea',
+        teamSize: '', teamRole: '',
+        website: '', appLink: '', playstore: '', appstore: '',
+        linkedin: '', instagram: '', twitter: '', youtube: '',
+        founded: '', revenue: ''
+      };
+      userStartups.push(s);
+      renderStartupCards();
+    }
+
+    function removeStartupCard(idx) {
+      userStartups.splice(idx, 1);
+      renderStartupCards();
+    }
+
+    function renderStartupCards() {
+      const container = document.getElementById('startupsContainer');
+      const label = document.getElementById('startupCountLabel');
+      label.textContent = userStartups.length + ' added';
+
+      if (!userStartups.length) {
+        container.innerHTML = '<div style="text-align:center;padding:1.5rem;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:0.85rem;margin-bottom:0.5rem;"><i class="fas fa-rocket" style="margin-right:6px;"></i>Koi startup add nahi kiya abhi</div>';
+        return;
+      }
+
+      container.innerHTML = userStartups.map((s, idx) => `
+    <div class="startup-card-edit" id="startup-card-${idx}">
+      <div class="startup-card-edit-header">
+        <div class="startup-card-edit-header-left">
+          <div class="startup-number">${idx + 1}</div>
+          <span class="startup-name-inline">${s.name || 'Startup ' + (idx + 1)}</span>
+        </div>
+        <button class="btn-remove-startup" onclick="removeStartupCard(${idx})" title="Remove"><i class="fas fa-trash-alt"></i></button>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label>Startup / Venture Name *</label>
+          <input type="text" placeholder="e.g. TechFlow AI" value="${s.name || ''}"
+            oninput="updateStartupField(${idx},'name',this.value)">
+        </div>
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label>Industry</label>
+          <select onchange="updateStartupField(${idx},'industry',this.value)">
+            <option value="">Select</option>
+            ${['Tech / SaaS', 'E-Commerce', 'Fintech', 'Edtech', 'Healthtech', 'Marketing', 'Manufacturing', 'Real Estate', 'Food & Beverage', 'Media / Content', 'Consulting', 'Other'].map(o => `<option ${s.industry === o ? 'selected' : ''}>${o}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0.75rem;">
+        <label>Description (Kya bana rahe ho?)</label>
+        <textarea rows="2" placeholder="Brief description of this startup..." oninput="updateStartupField(${idx},'description',this.value)">${s.description || ''}</textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label>Stage</label>
+          <select onchange="updateStartupField(${idx},'stage',this.value)">
+            ${[['idea', '💡 Idea'], ['mvp', '🔧 MVP'], ['early', '🚀 Early Stage'], ['growth', '📈 Growth'], ['scaling', '⚡ Scaling'], ['profitable', '💰 Profitable']].map(([v, l]) => `<option value="${v}" ${s.stage === v ? 'selected' : ''}>${l}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label>Founded Year</label>
+          <input type="text" placeholder="e.g. 2022" value="${s.founded || ''}" oninput="updateStartupField(${idx},'founded',this.value)">
+        </div>
+      </div>
+
+      <div class="team-size-wrap">
+        <label>Team Size:</label>
+        <input type="number" min="1" max="10000" placeholder="e.g. 12" value="${s.teamSize || ''}" style="max-width:80px;"
+          oninput="updateStartupField(${idx},'teamSize',this.value)">
+        <span style="font-size:0.85rem;color:var(--muted);">people &nbsp;&nbsp; Your Role:</span>
+        <input type="text" placeholder="CEO / CTO / Co-founder..." value="${s.teamRole || ''}" style="max-width:160px;"
+          oninput="updateStartupField(${idx},'teamRole',this.value)">
+      </div>
+
+      <div style="margin-top:1rem;">
+        <label style="font-size:0.82rem;color:var(--muted);margin-bottom:0.6rem;display:block;"><i class="fas fa-link" style="margin-right:6px;color:var(--accent);"></i>Links & Social Media</label>
+        <div class="startup-links-row">
+          <div class="link-input-wrap">
+            <i class="fas fa-globe link-icon-website"></i>
+            <input type="url" placeholder="Website URL" value="${s.website || ''}" oninput="updateStartupField(${idx},'website',this.value)">
+          </div>
+          <div class="link-input-wrap">
+            <i class="fas fa-mobile-alt link-icon-app"></i>
+            <input type="url" placeholder="App / Product Link" value="${s.appLink || ''}" oninput="updateStartupField(${idx},'appLink',this.value)">
+          </div>
+          <div class="link-input-wrap">
+            <i class="fab fa-google-play link-icon-playstore"></i>
+            <input type="url" placeholder="Play Store Link" value="${s.playstore || ''}" oninput="updateStartupField(${idx},'playstore',this.value)">
+          </div>
+          <div class="link-input-wrap">
+            <i class="fab fa-app-store link-icon-appstore"></i>
+            <input type="url" placeholder="App Store Link" value="${s.appstore || ''}" oninput="updateStartupField(${idx},'appstore',this.value)">
+          </div>
+          <div class="link-input-wrap">
+            <i class="fab fa-linkedin link-icon-linkedin"></i>
+            <input type="url" placeholder="LinkedIn Page" value="${s.linkedin || ''}" oninput="updateStartupField(${idx},'linkedin',this.value)">
+          </div>
+          <div class="link-input-wrap">
+            <i class="fab fa-instagram link-icon-instagram"></i>
+            <input type="url" placeholder="Instagram" value="${s.instagram || ''}" oninput="updateStartupField(${idx},'instagram',this.value)">
+          </div>
+          <div class="link-input-wrap">
+            <i class="fab fa-twitter link-icon-twitter"></i>
+            <input type="url" placeholder="Twitter / X" value="${s.twitter || ''}" oninput="updateStartupField(${idx},'twitter',this.value)">
+          </div>
+          <div class="link-input-wrap">
+            <i class="fab fa-youtube link-icon-youtube"></i>
+            <input type="url" placeholder="YouTube Channel" value="${s.youtube || ''}" oninput="updateStartupField(${idx},'youtube',this.value)">
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function updateStartupField(idx, field, value) {
+      if (userStartups[idx]) {
+        userStartups[idx][field] = value;
+        // Update the name display
+        if (field === 'name') {
+          const nameEl = document.querySelector(`#startup-card-${idx} .startup-name-inline`);
+          if (nameEl) nameEl.textContent = value || 'Startup ' + (idx + 1);
+        }
+      }
+    }
+
+    function fillProfile() {
+      const u = currentUser;
+      document.getElementById('pName').value = u.name || '';
+      document.getElementById('pCity').value = u.city || '';
+      document.getElementById('pBusiness').value = u.business || '';
+      document.getElementById('pIndustry').value = u.industry || '';
+      document.getElementById('pStatus').value = u.status || 'building';
+      document.getElementById('pBuilding').value = u.building || '';
+      document.getElementById('pGoal').value = u.goal || '';
+      document.getElementById('pExp').value = u.exp || '0-1';
+      document.getElementById('pConnect').value = u.connect || 'whatsapp';
+      document.getElementById('pLinkedin').value = u.linkedin || '';
+      document.getElementById('pHelp').value = u.help || '';
+      userSkills = u.skills || [];
+      renderSkills();
+      // Load startups
+      userStartups = u.startups || [];
+      if (userStartups.length === 0) {
+        renderStartupCards(); // show empty state
+      } else {
+        renderStartupCards();
+      }
+    }
+
+    function addSkill(e) {
+      if (e.key !== 'Enter') return;
+      const val = e.target.value.trim();
+      if (!val || userSkills.includes(val)) { e.target.value = ''; return; }
+      userSkills.push(val);
+      e.target.value = '';
+      renderSkills();
+    }
+
+    function removeSkill(s) {
+      userSkills = userSkills.filter(x => x !== s);
+      renderSkills();
+    }
+
+    function renderSkills() {
+      document.getElementById('skillsTags').innerHTML = userSkills.map(s => `
+    <span class="skill-tag">${s}<button onclick="removeSkill('${s}')">×</button></span>`).join('');
+    }
+
+    async function saveProfile() {
+      const updates = {
+        name: document.getElementById('pName').value.trim(),
+        city: document.getElementById('pCity').value.trim(),
+        business: document.getElementById('pBusiness').value.trim(),
+        industry: document.getElementById('pIndustry').value,
+        status: document.getElementById('pStatus').value,
+        building: document.getElementById('pBuilding').value.trim(),
+        goal: document.getElementById('pGoal').value.trim(),
+        skills: userSkills,
+        exp: document.getElementById('pExp').value,
+        connect: document.getElementById('pConnect').value,
+        linkedin: document.getElementById('pLinkedin').value.trim(),
+        help: document.getElementById('pHelp').value.trim(),
+        startups: userStartups,
+      };
+
+      if (DEMO_MODE) {
+        currentUser = { ...currentUser, ...updates };
+        localStorage.setItem('fc_user', JSON.stringify(currentUser));
+        // Update in demo list
+        const idx = demoMembers.findIndex(m => m.id === currentUser.id);
+        if (idx >= 0) demoMembers[idx] = { ...demoMembers[idx], ...updates };
+        document.getElementById('sidebarName').textContent = updates.name;
+        document.getElementById('sidebarRole').textContent = updates.industry || updates.business || 'Member';
+        showToast('Profile saved!', 'success');
+        return;
+      }
+
+      const { doc, updateDoc } = window._fb;
+      try {
+        await updateDoc(window._fb.doc(window._db, 'users', currentUser.id), updates);
+        currentUser = { ...currentUser, ...updates };
+        localStorage.setItem('fc_user', JSON.stringify(currentUser));
+        document.getElementById('sidebarName').textContent = updates.name;
+        document.getElementById('sidebarRole').textContent = updates.industry || updates.business || 'Member';
+        showToast('Profile saved!', 'success');
+      } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    }
+
+    // =========================================
+    // ADMIN
+    // =========================================
+    async function loadAdminPanel() {
+      if (DEMO_MODE) {
+        const pending = [{ id: 'r1', name: 'Amit Shah', phone: '+919111111111', business: 'PropTech India', createdAt: '2024-01-15', approved: false }];
+        renderAdminTable([...demoMembers.map(m => ({ ...m, approved: true })), ...pending]);
+        return;
+      }
+      const { collection, getDocs } = window._fb;
+      const snap = await getDocs(window._fb.collection(window._db, 'users'));
+      renderAdminTable(snap.docs.map(d => d.data()));
+    }
+
+    function renderAdminTable(users) {
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = users.map(u => `
+    <tr>
+      <td>${u.name || '—'}</td>
+      <td>${u.phone || '—'}</td>
+      <td>${u.business || '—'}</td>
+      <td>${u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN') : '—'}</td>
+      <td><span class="status-badge ${u.approved ? 'approved' : 'pending'}">${u.approved ? 'Approved' : 'Pending'}</span></td>
+      <td>
+        <div class="action-btns">
+          ${!u.approved ? `<button class="action-btn approve" onclick="approveUser('${u.id}','${u.name}')"><i class="fas fa-check"></i> Approve</button>` : ''}
+          ${u.role !== 'admin' ? `<button class="action-btn reject" onclick="rejectUser('${u.id}','${u.name}')"><i class="fas fa-ban"></i> Remove</button>` : ''}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+    }
+
+    async function approveUser(id, name) {
+      if (DEMO_MODE) { showToast(`${name} approved! (Demo)`, 'success'); loadAdminPanel(); return; }
+      const { doc, updateDoc } = window._fb;
+      await updateDoc(window._fb.doc(window._db, 'users', id), { approved: true });
+      showToast(`${name} approved!`, 'success');
+      loadAdminPanel();
+    }
+
+    async function rejectUser(id, name) {
+      if (!confirm(`Remove ${name}?`)) return;
+      if (DEMO_MODE) { showToast(`${name} removed! (Demo)`, 'success'); return; }
+      // In real: delete or set approved:false
+      showToast(`${name} removed!`, 'success');
+    }
+
+    // =========================================
+    // UI HELPERS
+    // =========================================
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // Close modal on backdrop click
+    document.querySelectorAll('.modal-overlay').forEach(el => {
+      el.addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+    });
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+      t.innerHTML = `<i class="fas ${icon}" style="color:${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--accent2)'}"></i>${msg}`;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 4000);
+    }
+
+    // =========================================
+    // LANG + THEME
+    // =========================================
+    function toggleLang() {
+      currentLang = currentLang === 'en' ? 'hi' : 'en';
+      document.getElementById('langBtn').textContent = currentLang === 'en' ? 'हिंदी' : 'English';
+      applyLang();
+    }
+
+    function applyLang() {
+      document.querySelectorAll('[data-en]').forEach(el => {
+        el.textContent = el.dataset[currentLang] || el.dataset.en;
+      });
+    }
+
+    function toggleTheme() {
+      const isLight = document.documentElement.dataset.theme === 'light';
+      document.documentElement.dataset.theme = isLight ? '' : 'light';
+      document.getElementById('themeBtn').innerHTML = isLight ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+    }
+
+    // Escape key closes modals
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    });
+
+    // =========================================
+    // GROUP CHAT
+    // =========================================
+    const GC_GROUP_ID = 'sbh_main_group';
+
+    let gcDemoMessages = [
+      { id: 'd1', senderId: '2', senderName: 'Priya Kapoor', text: 'Sab ko namaskar! 🙏 Is group mein aap sab ka swagat hai.', ts: Date.now() - 3600000 * 3 },
+      { id: 'd2', senderId: '3', senderName: 'Ravi Shankar', text: 'Hello everyone! Mera naam Ravi hai, EduNxt run karta hoon. Kisi ko edtech collaboration mein interest hai?', ts: Date.now() - 3600000 * 2 },
+      { id: 'd3', senderId: '1', senderName: 'Arjun Mehta', text: 'Welcome sab ko! 🚀 Koi bhi collaboration ya help chahiye toh yahan bol sakte ho directly.', ts: Date.now() - 3600000 },
+      { id: 'd4', senderId: '4', senderName: 'Sneha Gupta', text: 'Hi! Main Sneha hoon, Fintech mein kaam karti hoon. Koi iOS developer ki zaroorat hai mujhe — koi recommend kar sakta hai?', ts: Date.now() - 1800000 },
+      { id: 'd5', senderId: '5', senderName: 'Karan Verma', text: '@Sneha mera ek accha contact hai iOS dev ka! Message karo mujhe. 👍', ts: Date.now() - 900000 },
+    ];
+
+    let gcPollInterval = null;
+    let gcLastCount = 0;
+    let gcInitialized = false;
+
+    function gcEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>'); }
+
+    function gcFormatTime(ts) {
+      const d = typeof ts === 'number' ? new Date(ts) : (ts && ts.seconds ? new Date(ts.seconds * 1000) : new Date(ts));
+      return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    }
+    function gcFormatDate(ts) {
+      const d = typeof ts === 'number' ? new Date(ts) : (ts && ts.seconds ? new Date(ts.seconds * 1000) : new Date(ts));
+      const today = new Date(), yest = new Date(today); yest.setDate(today.getDate() - 1);
+      if (d.toDateString() === today.toDateString()) return 'Today';
+      if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function gcLetters(name) { return (name || '?').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2); }
+
+    const _gcColors = ['#7c3aed', '#ff6b35', '#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#14b8a6', '#f97316'];
+    function gcColor(uid) { let h = 0; for (let c of String(uid)) h = (h * 31 + c.charCodeAt(0)) & 0xffff; return _gcColors[h % _gcColors.length]; }
+
+    function gcUpdateHeader() {
+      const count = allMembers.length + 1;
+      const el = document.getElementById('gcMemberCount');
+      if (el) el.textContent = count + ' members · Startup Brainstorm Hub Group';
+      const ov = document.getElementById('gcOnlineAvatars');
+      if (ov) ov.innerHTML = allMembers.slice(0, 5).map(m => `<div title="${m.name}" style="width:28px;height:28px;border-radius:50%;background:${gcColor(m.id)};display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;color:white;font-size:0.6rem;margin-left:-6px;border:2px solid var(--card);">${gcLetters(m.name)}</div>`).join('') + (allMembers.length > 5 ? `<div style="width:28px;height:28px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:0.62rem;color:var(--muted);margin-left:-6px;border:2px solid var(--card);">+${allMembers.length - 5}</div>` : '');
+      const av = document.getElementById('gcMyAvatar');
+      if (av && currentUser) av.textContent = gcLetters(currentUser.name);
+    }
+
+    function gcRenderMessages(messages) {
+      const area = document.getElementById('gcMessagesArea');
+      if (!area) return;
+      if (!messages || !messages.length) {
+        area.innerHTML = `<div style="text-align:center;padding:3rem 1rem;color:var(--muted);"><div style="font-size:3rem;margin-bottom:1rem;">💬</div><p>Group mein koi message nahi abhi.<br>Pehla message aap bhejein! 🚀</p></div>`;
+        return;
+      }
+      const atBottom = area.scrollHeight - area.scrollTop - area.clientHeight < 120;
+      let html = '', lastDate = '';
+      messages.forEach(msg => {
+        const mine = msg.senderId === currentUser.id;
+        const date = gcFormatDate(msg.ts), time = gcFormatTime(msg.ts);
+        const col = mine ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : gcColor(msg.senderId);
+        if (date !== lastDate) { html += `<div class="gc-date-divider">${date}</div>`; lastDate = date; }
+        html += `
+      <div class="gc-msg-wrap ${mine ? 'mine' : 'others'}">
+        <div class="gc-avatar" style="background:${col};">${gcLetters(msg.senderName)}</div>
+        <div class="gc-bubble-group">
+          ${!mine ? `<div class="gc-sender-name" style="color:${gcColor(msg.senderId)};">${gcEsc(msg.senderName)}</div>` : ''}
+          <div class="gc-bubble">${gcEsc(msg.text)}</div>
+          <div class="gc-time">${time}${mine ? ' <i class="fas fa-check-double" style="font-size:0.6rem;opacity:0.7;"></i>' : ''}</div>
+        </div>
+      </div>`;
+      });
+      area.innerHTML = html;
+      if (atBottom || gcLastCount === 0) area.scrollTop = area.scrollHeight;
+      gcLastCount = messages.length;
+    }
+
+    async function gcLoadMessages() {
+      if (DEMO_MODE) { gcRenderMessages(gcDemoMessages); return; }
+      const db = window._db;
+      try {
+        const snap = await window._fb.getDocs(window._fb.query(
+          window._fb.collection(db, 'group_chats', GC_GROUP_ID, 'messages'),
+          window._fb.orderBy('ts', 'asc')
+        ));
+        const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        gcRenderMessages(msgs); gcLastCount = msgs.length;
+      } catch (e) { console.error('gcLoad', e); }
+    }
+
+    async function sendGroupMessage() {
+      const input = document.getElementById('gcMsgInput');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      input.value = ''; input.style.height = 'auto';
+
+      const msg = { senderId: currentUser.id, senderName: currentUser.name || 'Member', text, ts: Date.now() };
+
+      if (DEMO_MODE) {
+        gcDemoMessages.push({ ...msg, id: 'm' + Date.now() });
+        gcRenderMessages(gcDemoMessages);
+        return;
+      }
+      try {
+        await window._fb.addDoc(window._fb.collection(window._db, 'group_chats', GC_GROUP_ID, 'messages'), { ...msg, ts: window._fb.serverTimestamp() });
+        await window._fb.setDoc(window._fb.doc(window._db, 'group_chats', GC_GROUP_ID), { lastMessage: text, lastSenderName: currentUser.name, lastTs: window._fb.serverTimestamp() }, { merge: true });
+        await gcLoadMessages();
+      } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    }
+
+    function gcInputKeydown(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendGroupMessage(); } }
+    function gcAutoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+
+    function gcStartPolling() {
+      if (gcPollInterval) clearInterval(gcPollInterval);
+      gcPollInterval = setInterval(async () => {
+        if (DEMO_MODE) return;
+        if (!document.getElementById('section-groupchat').classList.contains('active')) return;
+        await gcLoadMessages();
+      }, 3000);
+    }
+
+    function gcInit() {
+      if (gcInitialized) return;
+      gcInitialized = true;
+      gcUpdateHeader();
+      gcLoadMessages();
+      gcStartPolling();
+    }
+
+    const _origShowSection = showSection;
+    window.showSection = function (s) {
+      _origShowSection(s);
+      if (s === 'groupchat') gcInit();
+    };
+
+  </script>
+</body>
+
+</html>
